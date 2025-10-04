@@ -1,0 +1,55 @@
+/ {
+    model = "STMicroelectronics STM32MP157A-DK1 Discovery Board";
+    compatible = "st,stm32mp157a-dk1", "st,stm32mp157";
+    
+    aliases {
+        ethernet0 = &ethernet0;
+    };
+    
+    chosen {
+        stdout-path = "serial0:115200n8";
+    };
+    
+    user-button {
+        compatible = "custom,gpio-button";
+        gpios = <&gpioa 14 GPIO_ACTIVE_LOW>;
+        linux,code = <KEY_ENTER>;
+        debounce-delay-ms = <10>;           // Fixed property name
+        // Removed unused properties
+    };
+};
+
+
+&pinctrl {
+    i2c5_pins_a: i2c5-0 {
+        pins {
+            pinmux = <STM32_PINMUX('A', 11, AF4)>, /* I2C5_SCL */
+                    <STM32_PINMUX('A', 12, AF4)>; /* I2C5_SDA */
+            bias-pull-up ; // Changed from bias-pull-up to bias-disable
+            drive-open-drain;
+            slew-rate = <0>;
+        };
+    };
+    
+    i2c5_sleep_pins_a: i2c5-sleep-0 {
+        pins {
+            pinmux = <STM32_PINMUX('A', 11, ANALOG)>, /* I2C5_SCL */
+                    <STM32_PINMUX('A', 12, ANALOG)>; /* I2C5_SDA */
+        };
+    };
+};
+
+&i2c5 {
+    pinctrl-names = "default", "sleep";
+    pinctrl-0 = <&i2c5_pins_a>;
+    pinctrl-1 = <&i2c5_sleep_pins_a>;
+    status = "okay";
+    clock-frequency = <100000>;
+    
+    mpu6050@68 {
+            compatible = "invensense,mpu6050";
+            reg = <0x68>;  /* I2C address (0x68 when AD0=0, 0x69 when AD0=1) */
+            
+    };
+};
+

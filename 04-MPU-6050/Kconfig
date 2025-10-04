@@ -1,0 +1,28 @@
+# Kconfig entry for MPU6050 driver
+# Add this to drivers/iio/imu/Kconfig
+
+config MPU6050_IIO
+	tristate "InvenSense MPU6050/MPU6000 6-axis IMU"
+	depends on I2C || SPI
+	select IIO_BUFFER
+	select IIO_TRIGGERED_BUFFER
+	select REGMAP_I2C if I2C
+	select REGMAP_SPI if SPI
+	help
+	  Say yes here to build support for InvenSense MPU6050 and
+	  MPU6000 6-axis motion processing units (3-axis accelerometer
+	  and 3-axis gyroscope).
+
+	  This driver provides support through the IIO (Industrial I/O)
+	  subsystem and supports both I2C and SPI interfaces.
+
+	  Features supported:
+	  - Accelerometer readings (±2g, ±4g, ±8g, ±16g)
+	  - Gyroscope readings (±250°/s, ±500°/s, ±1000°/s, ±2000°/s)
+	  - Temperature sensor
+	  - Configurable sample rate
+	  - Configurable digital low-pass filter
+	  - Triggered buffer support for continuous data capture
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called mpu6050.

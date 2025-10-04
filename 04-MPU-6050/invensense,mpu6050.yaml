@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+%YAML 1.2
+---
+$id: "http://devicetree.org/schemas/iio/invensense,mpu6050.yaml#"
+$schema: "http://devicetree.org/meta-schemas/core.yaml#"
+
+title: InvenSense MPU-6050 Six-Axis (Gyro + Accelerometer) MEMS MotionTracking Device
+
+maintainers:
+  - Issam Sayyaf <issamsayyaf97@gmail.com>
+
+description: |
+  The MPU-6050 is a 6-axis MotionTracking device that combines a 3-axis
+  gyroscope, 3-axis accelerometer, and a Digital Motion Processor (DMP).
+  It communicates via I2C interface.
+
+properties:
+  compatible:
+    enum:
+      - invensense,mpu6050
+      - invensense,mpu6500
+      - invensense,mpu9150
+
+  reg:
+    maxItems: 1
+    description: I2C address of the device (0x68 or 0x69)
+
+required:
+  - compatible
+  - reg
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/interrupt-controller/irq.h>
+    
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        
+        mpu6050@68 {
+            compatible = "invensense,mpu6050";
+            reg = <0x68>;
+            interrupt-parent = <&gpio1>;
+            interrupts = <12 IRQ_TYPE_EDGE_RISING>;
+            interrupt-names = "INT";
+            vdd-supply = <&vdd_3v3_reg>;
+            vddio-supply = <&vdd_1v8_reg>;
+            
+            mount-matrix = "1",  "0",  "0",
+                          "0",  "1",  "0",
+                          "0",  "0",  "1";
+        };
+    };
+    
+  - |
+    /* Minimal example without interrupts */
+    i2c {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        
+        mpu6050@69 {
+            compatible = "invensense,mpu6050";
+            reg = <0x69>;
+        };
+    };
